@@ -81,17 +81,19 @@ model Notification {
 }
 
 model TaskInvitation {
-  id        String           @id @default(uuid())
-  status    InvitationStatus @default(PENDING)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  id              String           @id @default(uuid())
+  status          InvitationStatus @default(PENDING)
+  email           String?          // For inviting unknown users
+  invitationToken String?          @unique // Unique token for email invitations
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
   // Relations
   senderId String
   sender   User   @relation("InvitationSender", fields: [senderId], references: [id], onDelete: Cascade)
 
-  receiverId String
-  receiver   User   @relation("InvitationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  receiverId String?
+  receiver   User?  @relation("InvitationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
 
   taskId String
   task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)

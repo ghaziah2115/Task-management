@@ -23,14 +23,21 @@ export class InvitationsController {
   constructor(private readonly invitationsService: InvitationsService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Send task invitation to a user' })
+  @ApiOperation({ summary: 'Send task invitation to a user (by ID or email)' })
   inviteUser(@Body() inviteDto: InviteUserToTaskDto, @CurrentUser() user: any) {
     return this.invitationsService.inviteUser(
       inviteDto.taskId,
       inviteDto.receiverId,
+      inviteDto.email,
       user.userId,
       user.role,
     );
+  }
+
+  @Get('accept/:token')
+  @ApiOperation({ summary: 'Accept invitation via email token (for new users)' })
+  acceptByToken(@Param('token') token: string, @CurrentUser() user: any) {
+    return this.invitationsService.acceptInvitationByToken(token, user.userId);
   }
 
   @Get('my-invitations')

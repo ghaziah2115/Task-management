@@ -6,9 +6,10 @@ import { SubTasksController } from './subtasks.controller';
 import { InvitationsService } from './invitations.service';
 import { InvitationsController } from './invitations.controller';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { MailModule } from '../mail/mail.module';
 
 @Module({
-  imports: [NotificationsModule],
+  imports: [NotificationsModule, MailModule],
   controllers: [TasksController, SubTasksController, InvitationsController],
   providers: [TasksService, SubTasksService, InvitationsService],
   exports: [TasksService, SubTasksService, InvitationsService],

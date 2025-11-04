@@ -1,4 +1,4 @@
-import { IsString } from 'class-validator';
+import { IsString, IsEmail, IsOptional } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class InviteUserToTaskDto {
@@ -6,8 +6,13 @@ export class InviteUserToTaskDto {
   @IsString()
   taskId: string;
 
-  @ApiProperty({ example: 'user-id-uuid' })
+  @ApiProperty({ example: 'user-id-uuid', required: false })
+  @IsOptional()
   @IsString()
-  receiverId: string;
-}
+  receiverId?: string;
 
+  @ApiProperty({ example: 'user@example.com', required: false })
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+}

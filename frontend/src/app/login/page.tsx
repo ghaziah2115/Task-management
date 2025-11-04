@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useAuthStore } from '@/store/auth'
 import api from '@/lib/axios'
@@ -10,6 +10,8 @@ import { LogIn, Mail, Lock, Sparkles } from 'lucide-react'
 
 export default function LoginPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const invitationToken = searchParams.get('invitation')
   const setAuth = useAuthStore((state) => state.setAuth)
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({ email: '', password: '' })
@@ -27,6 +29,17 @@ export default function LoginPage() {
       localStorage.setItem('refresh_token', refresh_token)
 
       toast.success(`Welcome back, ${user.name}!`)
+      
+      // If there's an invitation token, accept it
+      if (invitationToken) {
+        try {
+          await api.get(`/invitations/accept/${invitationToken}`)
+          toast.success('Invitation accepted! You have been added to the task.')
+        } catch (error) {
+          console.error('Failed to accept invitation:', error)
+        }
+      }
+      
       router.push('/dashboard')
     } catch (error: any) {
       toast.error(error.response?.data?.message?.[0] || 'Invalid credentials')
