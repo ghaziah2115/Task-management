@@ -1,0 +1,120 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String
+  name         String
+  role         UserRole @default(USER)
+  refreshToken String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  createdTasks        Task[]           @relation("TaskCreator")
+  assignedTasks       Task[]           @relation("TaskAssignedUsers")
+  assignedSubTasks    SubTask[]
+  notifications       Notification[]
+  sentInvitations     TaskInvitation[] @relation("InvitationSender")
+  receivedInvitations TaskInvitation[] @relation("InvitationReceiver")
+
+  @@map("users")
+}
+
+model Task {
+  id          String     @id @default(uuid())
+  title       String
+  description String
+  status      TaskStatus @default(PENDING)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relations
+  creatorId     String
+  creator       User             @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  assignedUsers User[]           @relation("TaskAssignedUsers")
+  subTasks      SubTask[]
+  invitations   TaskInvitation[]
+
+  @@map("tasks")
+}
+
+model SubTask {
+  id          String     @id @default(uuid())
+  title       String
+  description String
+  status      TaskStatus @default(PENDING)
+  dueDate     DateTime
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relations
+  taskId         String
+  task           Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  assignedUserId String
+  assignedUser   User   @relation(fields: [assignedUserId], references: [id], onDelete: Cascade)
+
+  @@map("subtasks")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  // Relations
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model TaskInvitation {
+  id        String           @id @default(uuid())
+  status    InvitationStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  // Relations
+  senderId String
+  sender   User   @relation("InvitationSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  receiverId String
+  receiver   User   @relation("InvitationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  taskId String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([receiverId, taskId])
+  @@map("task_invitations")
+}
+
+// Enums
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
